@@ -22,6 +22,32 @@ To serve other people, set `VO5_HOST=0.0.0.0` **and** `VO5_AUTH=user:password`. 
 
 Tests (fake Suno server, stand-in pipeline): `python -m unittest vo5-studio/test_live_suno.py`
 
+## Video and images: AceData Cloud or APIPass (`media_providers.py`)
+
+Decision 2026-12-15: text (Claude) and music (Suno) stay on AceData Cloud. Video (Veo 3.1) and images
+(Nano Banana 2.1) can go through either provider; the rest of the app calls the same three functions.
+
+```python
+from media_providers import MediaClient
+client = MediaClient()                                   # provider from VO5_MEDIA_PROVIDER
+job = client.create_video("...", aspect_ratio="16:9")    # {"ok", "task_id", "error"}
+res = client.retrieve("video", job["task_id"])           # {"state": pending|succeeded|failed, "urls", "error"}
+```
+
+| Setting | AceData Cloud (default) | APIPass |
+|---|---|---|
+| `VO5_MEDIA_PROVIDER` | `acedata` | `apipass` |
+| Key | `ACEDATACLOUD_API_KEY` (or `SUNO_API_KEY`) | `APIPASS_API_KEY` |
+| Video model | `veo31-lite` | `google/veo-3-1-fast` |
+| Image model | `nano-banana-2.1` | `google/nano-banana-2-1` |
+| Video ratios | 16:9, 9:16 | 16:9, 9:16 |
+| Image ratios | 1:1, 16:9, 9:16, 4:3, 3:4, 3:2, 2:3, 21:9, auto | 1:1, 16:9, match_input_image |
+
+AceData now renders every legacy Veo ID (`veo31-fast`, `veo31`...) with Veo 3.1 Lite but bills the old price,
+so `veo31-lite` is the default. APIPass's lowest prices are for `APIPASS_CHANNEL=starter`, which it calls less
+stable; the default is `auto`. Override models with `VO5_VIDEO_MODEL` / `VO5_IMAGE_MODEL`.
+A create is billed and is never re-sent automatically. Tests: `python -m unittest vo5-studio/test_media_providers.py`
+
 ## vo5.app: slim UI layer (`vo5_app_slim.css`)
 
 A CSS-only layer for the live vo5.app (Gradio 6.31) that makes it tidier without changing any behaviour:
