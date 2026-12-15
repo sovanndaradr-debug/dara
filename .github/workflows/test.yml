@@ -33,3 +33,5 @@ jobs:
         run: python -m unittest vo5-studio/test_live_suno.py
       - name: Video and image providers (fake AceData and APIPass servers, no credits)
         run: python -m unittest vo5-studio/test_media_providers.py
+      - name: Script brain on Claude (fake Messages API, no credits)
+        run: python -m unittest vo5-studio/test_script_brain.py

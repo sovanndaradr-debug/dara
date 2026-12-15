@@ -22,6 +22,32 @@ To serve other people, set `VO5_HOST=0.0.0.0` **and** `VO5_AUTH=user:password`. 
 
 Tests (fake Suno server, stand-in pipeline): `python -m unittest vo5-studio/test_live_suno.py`
 
+## Script brain: Claude Opus 5.5 (`script_brain.py`)
+
+`[M: SCRIPT]` / `[M: OMNI]`: one call turns a scene request into the screenplay scene, Box 1, Box 2 and
+era-check notes, ready for the music part.
+
+```python
+from script_brain import write_scene
+out = write_scene("ឪពុកនិងកូនជួបគ្នាលើភ្នំ ក្រោយសង្គ្រាម", era="KhmerRouge", tone="Dark")
+# out["ok"], out["scene"], out["box1"], out["box2"], out["notes"], out["warnings"], out["error"]
+```
+
+- Goes through AceData Cloud with the official `anthropic` SDK (`base_url=https://api.acedata.cloud`, Bearer key).
+  The key (`VO5_CLAUDE_API_KEY`, else `ACEDATACLOUD_API_KEY`, else `SUNO_API_KEY`) must be allowed to call
+  Claude; a key limited to other APIs gets `403 api_not_allowed`. `VO5_CLAUDE_PROVIDER=anthropic` calls
+  Anthropic directly with `ANTHROPIC_API_KEY` instead.
+- This repository is public, so the full VO5 kernel and the era DNA files are not stored here: point
+  `VO5_KERNEL_PATH` (system prompt) and `VO5_ERA_DNA_DIR` (`<era>.json`) at private copies on the server.
+  Without them a short built-in prompt is used. The system prompt is cached for 1 hour.
+- Thinking is always on for Claude Opus 5.5; depth is `VO5_CLAUDE_EFFORT` (default `high`; the model's own
+  default is `medium`). Responses are streamed with `max_tokens` 64000.
+- `VO5_CLAUDE_FALLBACKS=default` (the default) asks the API to re-run a declined request on a fallback model;
+  not yet tried through AceData, so set it to `off` if AceData rejects it. A refusal is reported, a fallback
+  answer carries a warning naming the model, and a Box 1 over 120 characters is flagged, not cut.
+
+Tests: `python -m unittest vo5-studio/test_script_brain.py`
+
 ## Video and images: AceData Cloud or APIPass (`media_providers.py`)
 
 Decision 2026-12-15: text (Claude) and music (Suno) stay on AceData Cloud. Video (Veo 3.1) and images
