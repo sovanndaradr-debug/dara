@@ -61,7 +61,11 @@ DEFAULTS = {
 VIDEO_RATIOS = {"16:9": "LANDSCAPE", "9:16": "PORTRAIT"}
 IMAGE_RATIOS = {ACEDATA: ("1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "auto"),
                 APIPASS: ("1:1", "16:9", "match_input_image")}
-VIDEO_RESOLUTIONS = {ACEDATA: ("720p", "1080p"), APIPASS: ("720p", "1080p", "4k")}
+# APIPass's live schema for google/veo-3-1-fast (get_model) takes only prompt, aspect_ratio,
+# video_generate_type and images. Its web docs also list resolution and duration, but sending
+# either makes the task fail with 505 UNSUPPORTED_INPUT, so neither is sent and the
+# APIPass video is always 720p.
+VIDEO_RESOLUTIONS = {ACEDATA: ("720p", "1080p"), APIPASS: ("720p",)}
 IMAGE_RESOLUTIONS = ("1K", "2K", "4K")
 APIPASS_CHANNELS = ("auto", "starter", "regular", "enterprise", "official")
 
@@ -173,18 +177,15 @@ class MediaClient:
             return _fail(f"{self.provider} មិនគាំទ្រ resolution {resolution}")
         if len(images) > 2:
             return _fail("ដាក់រូបភាពបានតែ ១ (ស៊ុមដំបូង) ឬ ២ (ស៊ុមដំបូង និងចុងក្រោយ)")
+        if duration and self.provider == APIPASS:
+            return _fail("APIPass Veo Fast មិនទទួលការកំណត់រយៈពេលវីដេអូទេ (ដក duration ចេញ)")
         model = model or os.getenv("VO5_VIDEO_MODEL") or DEFAULTS[self.provider]["video_model"]
 
         if self.provider == APIPASS:
             inp: Dict[str, Any] = {"prompt": prompt, "aspect_ratio": VIDEO_RATIOS[aspect_ratio],
-                                   "video_generate_type": "frames_to_video" if images else "text_to_video",
-                                   "resolution": resolution}
+                                   "video_generate_type": "frames_to_video" if images else "text_to_video"}
             if images:
                 inp["images"] = images
-            if duration:
-                if int(duration) not in (4, 6, 8):
-                    return _fail("រយៈពេលវីដេអូត្រូវតែ 4, 6 ឬ 8 វិនាទី")
-                inp["duration"] = str(int(duration))
             payload: Dict[str, Any] = {"model": model, "channel": self.channel, "input": inp}
             if callback_url:
                 payload["callBackUrl"] = callback_url

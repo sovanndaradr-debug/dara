@@ -71,7 +71,8 @@ res = client.retrieve("video", job["task_id"])           # {"state": pending|suc
 
 AceData now renders every legacy Veo ID (`veo31-fast`, `veo31`...) with Veo 3.1 Lite but bills the old price,
 so `veo31-lite` is the default. APIPass's lowest prices are for `APIPASS_CHANNEL=starter`, which it calls less
-stable; the default is `auto`. Override models with `VO5_VIDEO_MODEL` / `VO5_IMAGE_MODEL`.
+stable; the default is `auto`. APIPass video is 720p with no length setting: its live schema for
+`google/veo-3-1-fast` refuses `resolution` and `duration` (505 UNSUPPORTED_INPUT) although its web docs list them. Override models with `VO5_VIDEO_MODEL` / `VO5_IMAGE_MODEL`.
 A create is billed and is never re-sent automatically. Tests: `python -m unittest vo5-studio/test_media_providers.py`
 
 ## vo5.app: slim UI layer (`vo5_app_slim.css`)
