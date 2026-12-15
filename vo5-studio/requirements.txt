@@ -1,0 +1,2 @@
+gradio>=5
+anthropic>=2.21,<3
