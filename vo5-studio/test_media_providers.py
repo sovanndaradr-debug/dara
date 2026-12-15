@@ -32,7 +32,20 @@ class Fake(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _cloudflare_blocks(self):
+        # Cloudflare in front of APIPass answers 403 "error code: 1010" to the default urllib agent.
+        if self.headers.get("User-Agent", "").startswith("Python-urllib"):
+            body = b"error code: 1010"
+            self.send_response(403)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return True
+        return False
+
     def do_GET(self):
+        if self._cloudflare_blocks():
+            return
         url = urlparse(self.path)
         CALLS.append(("GET", url.path, parse_qs(url.query), self.headers.get("Authorization")))
         if url.path == "/api/v1/jobs/recordInfo":
@@ -47,6 +60,8 @@ class Fake(BaseHTTPRequestHandler):
         self._json(404, {"code": 404, "msg": "not found"})
 
     def do_POST(self):
+        if self._cloudflare_blocks():
+            return
         payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         CALLS.append(("POST", self.path, payload, self.headers.get("Authorization")))
         if Fake.auth_error:
@@ -160,6 +175,11 @@ class APIPassTests(Base):
         self.assertEqual(payload["model"], "google/nano-banana-2-1")
         self.assertEqual(payload["input"]["image_input"], ["https://x/r.png"])
         self.assertEqual(payload["input"]["resolution"], "1K")
+
+    def test_sends_named_user_agent(self):
+        res = client("apipass").create_image("ប្រាសាទ")
+        self.assertTrue(res["ok"], res)
+        self.assertEqual(res["task_id"], "task_123")
 
     def test_record_success_pending_fail(self):
         res = client("apipass").retrieve("video", "task_123")
