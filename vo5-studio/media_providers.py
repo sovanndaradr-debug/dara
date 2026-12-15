@@ -62,9 +62,10 @@ VIDEO_RATIOS = {"16:9": "LANDSCAPE", "9:16": "PORTRAIT"}
 IMAGE_RATIOS = {ACEDATA: ("1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "auto"),
                 APIPASS: ("1:1", "16:9", "match_input_image")}
 # APIPass's live schema for google/veo-3-1-fast (get_model) takes only prompt, aspect_ratio,
-# video_generate_type and images. Its web docs also list resolution and duration, but sending
-# either makes the task fail with 505 UNSUPPORTED_INPUT, so neither is sent and the
-# APIPass video is always 720p.
+# video_generate_type and images; its web docs also list resolution and duration. Only the
+# schema's fields are sent, so the APIPass video is 720p. Note: on 2026-12-15 every live
+# text_to_video task (with or without those fields, channel auto) failed with
+# 505 UNSUPPORTED_INPUT_80DB, while images worked; the cause is still unknown.
 VIDEO_RESOLUTIONS = {ACEDATA: ("720p", "1080p"), APIPASS: ("720p",)}
 IMAGE_RESOLUTIONS = ("1K", "2K", "4K")
 APIPASS_CHANNELS = ("auto", "starter", "regular", "enterprise", "official")
