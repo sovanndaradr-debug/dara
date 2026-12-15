@@ -149,7 +149,7 @@ class AceDataTests(Base):
 
 class APIPassTests(Base):
     def test_video_payload_maps_ratio_and_mode(self):
-        job = client("apipass").create_video("Angkor dawn", aspect_ratio="16:9", duration=8,
+        job = client("apipass").create_video("Angkor dawn", aspect_ratio="16:9",
                                              callback_url="https://vo5.app/cb")
         self.assertEqual(job, {"ok": True, "task_id": "task_123", "error": ""})
         method, path, payload, auth = CALLS[0]
@@ -158,8 +158,7 @@ class APIPassTests(Base):
         self.assertEqual(payload["channel"], "auto")
         self.assertEqual(payload["callBackUrl"], "https://vo5.app/cb")
         self.assertEqual(payload["input"], {"prompt": "Angkor dawn", "aspect_ratio": "LANDSCAPE",
-                                            "video_generate_type": "text_to_video", "resolution": "720p",
-                                            "duration": "8"})
+                                            "video_generate_type": "text_to_video"})
 
     def test_frames_to_video_and_channel(self):
         client("apipass", channel="starter").create_video("x", aspect_ratio="9:16", image_urls=["a", "b"])
@@ -209,7 +208,8 @@ class ValidationTests(Base):
             (client("apipass").create_video("x", aspect_ratio="1:1"), "16:9"),
             (client("apipass").create_image("x", aspect_ratio="9:16"), "1:1"),
             (client("acedata").create_video("x", resolution="4k"), "4k"),
-            (client("apipass").create_video("x", duration=5), "4, 6"),
+            (client("apipass").create_video("x", duration=8), "duration"),
+            (client("apipass").create_video("x", resolution="1080p"), "1080p"),
             (client("acedata").create_video("x", image_urls=["a", "b", "c"]), "២"),
             (client("acedata").create_video("   "), "prompt"),
             (client("apipass", channel="cheap").create_video("x"), "APIPASS_CHANNEL"),
