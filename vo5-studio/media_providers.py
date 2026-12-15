@@ -42,6 +42,10 @@ import urllib.parse
 import urllib.request
 from typing import Any, Dict, List, Optional
 
+# APIPass sits behind Cloudflare, which refuses the default "Python-urllib" agent
+# with a 403 (error 1010) before the request reaches the API.
+USER_AGENT = "vo5-studio/1.0"
+
 ACEDATA, APIPASS = "acedata", "apipass"
 PROVIDERS = (ACEDATA, APIPASS)
 VIDEO, IMAGE = "video", "image"
@@ -107,7 +111,8 @@ class MediaClient:
         return None
 
     def _request(self, method: str, path: str, payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-        headers = {"authorization": f"Bearer {self.api_key}", "accept": "application/json"}
+        headers = {"authorization": f"Bearer {self.api_key}", "accept": "application/json",
+                   "user-agent": USER_AGENT}
         data = None
         if payload is not None:
             headers["content-type"] = "application/json"
